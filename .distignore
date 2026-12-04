@@ -1,0 +1,11 @@
+# VCS and editor
+.git
+.gitattributes
+.gitignore
+.distignore
+.github
+.DS_Store
+Thumbs.db
+
+# Agent notes (not shipped on WordPress.org)
+CLAUDE.md
