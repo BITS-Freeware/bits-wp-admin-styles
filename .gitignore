@@ -3,3 +3,7 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
+/vendor/
+.phpunit.cache
+.phpunit.result.cache
+*.zip

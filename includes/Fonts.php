@@ -1,4 +1,9 @@
 <?php
+/**
+ * Allowlisted font families.
+ *
+ * @package BristleconeAdminStyles
+ */
 
 declare(strict_types=1);
 
@@ -13,12 +18,12 @@ namespace Bristlecone\AdminStyles;
  */
 final class Fonts {
 
-	public const KEY_DEFAULT        = 'default';
-	public const KEY_MONOSPACE      = 'monospace';
-	public const KEY_INTER          = 'inter';
-	public const KEY_SOURCE_SANS_3  = 'source-sans-3';
-	public const KEY_IBM_PLEX_SANS  = 'ibm-plex-sans';
-	public const KEY_IBM_PLEX_MONO  = 'ibm-plex-mono';
+	public const KEY_DEFAULT       = 'default';
+	public const KEY_MONOSPACE     = 'monospace';
+	public const KEY_INTER         = 'inter';
+	public const KEY_SOURCE_SANS_3 = 'source-sans-3';
+	public const KEY_IBM_PLEX_SANS = 'ibm-plex-sans';
+	public const KEY_IBM_PLEX_MONO = 'ibm-plex-mono';
 
 	public const HANDLE_LIST  = 'bristlecone-admin-styles-list';
 	public const HANDLE_FONTS = 'bristlecone-admin-styles-fonts';
@@ -34,6 +39,8 @@ final class Fonts {
 	private const SYSTEM_MONO = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace';
 
 	/**
+	 * Every allowlisted font key.
+	 *
 	 * @return list<string>
 	 */
 	public static function keys(): array {
@@ -47,17 +54,29 @@ final class Fonts {
 		);
 	}
 
+	/**
+	 * True when the key is on the allowlist.
+	 *
+	 * @param string $key Font key.
+	 */
 	public static function is_known( string $key ): bool {
 		return in_array( $key, self::keys(), true );
 	}
 
 	/**
 	 * True when the key should emit a font-family override.
+	 *
+	 * @param string $key Font key.
 	 */
 	public static function applies_override( string $key ): bool {
 		return self::is_known( $key ) && self::KEY_DEFAULT !== $key;
 	}
 
+	/**
+	 * True when the key needs the bundled webfont CSS.
+	 *
+	 * @param string $key Font key.
+	 */
 	public static function is_webfont( string $key ): bool {
 		return in_array(
 			$key,
@@ -72,6 +91,8 @@ final class Fonts {
 	}
 
 	/**
+	 * Labels for the settings page.
+	 *
 	 * @return array<string, string> key => translated label
 	 */
 	public static function choices(): array {
@@ -87,6 +108,8 @@ final class Fonts {
 
 	/**
 	 * Hard-coded stack for an allowlisted key. Empty for system default.
+	 *
+	 * @param string $key Font key.
 	 */
 	public static function stack( string $key ): string {
 		return match ( $key ) {

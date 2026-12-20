@@ -1,4 +1,9 @@
 <?php
+/**
+ * Settings API, Bristlecone menu, and option sanitization.
+ *
+ * @package BristleconeAdminStyles
+ */
 
 declare(strict_types=1);
 
@@ -17,18 +22,33 @@ final class Settings {
 	public const PAGE_SLUG   = 'bristlecone-admin-styles';
 
 	/**
-	 * v1 application target: Posts → All Posts (screen id edit-post).
+	 * This plugin's admin_menu priority in the shared Bristlecone menu.
+	 */
+	public const MENU_PRIORITY = 9;
+
+	/**
+	 * Version 1 application target: Posts → All Posts (screen id edit-post).
 	 * Additional keys can be added to known_scopes() as coverage grows.
 	 */
 	public const SCOPE_EDIT_POST = 'edit-post';
 
+	/**
+	 * The shared instance.
+	 *
+	 * @var self|null
+	 */
 	private static ?self $instance = null;
 
+	/**
+	 * The shared instance, created on first use.
+	 */
 	public static function instance(): self {
 		return self::$instance ??= new self();
 	}
 
 	/**
+	 * Settings for a site that has never saved the page.
+	 *
 	 * @return array{enabled: bool, font_family: string, scopes: list<string>}
 	 */
 	public function defaults(): array {
@@ -40,6 +60,8 @@ final class Settings {
 	}
 
 	/**
+	 * Scopes stored by default.
+	 *
 	 * @return list<string>
 	 */
 	public static function default_scopes(): array {
@@ -49,7 +71,7 @@ final class Settings {
 	/**
 	 * Screen scopes this plugin may style.
 	 *
-	 * v1 only recognizes edit-post. Add keys here (and a matcher in Assets)
+	 * Version 1 only recognizes edit-post. Add keys here (and a matcher in Assets)
 	 * when expanding toward the rest of /wp-admin/. Do not treat this list
 	 * as permanently a single item.
 	 *
@@ -59,11 +81,13 @@ final class Settings {
 		return array(
 			self::SCOPE_EDIT_POST,
 			// Future (not applied until Assets maps them):
-			// 'edit-page', 'dashboard', 'all-admin', …
+			// 'edit-page', 'dashboard', 'all-admin', and so on.
 		);
 	}
 
 	/**
+	 * The stored settings, sanitized again on read.
+	 *
 	 * @return array{enabled: bool, font_family: string, scopes: list<string>}
 	 */
 	public function all(): array {
@@ -81,6 +105,9 @@ final class Settings {
 		);
 	}
 
+	/**
+	 * Add the option with defaults if it is missing.
+	 */
 	public function ensure_defaults(): void {
 		if ( false !== get_option( self::OPTION, false ) ) {
 			return;
@@ -89,32 +116,52 @@ final class Settings {
 		add_option( self::OPTION, $this->defaults() );
 	}
 
+	/**
+	 * True when custom fonts are on.
+	 */
 	public function is_enabled(): bool {
 		return $this->all()['enabled'];
 	}
 
+	/**
+	 * The selected font key.
+	 */
 	public function font_family(): string {
 		return $this->all()['font_family'];
 	}
 
 	/**
+	 * The enabled scope keys.
+	 *
 	 * @return list<string>
 	 */
 	public function scopes(): array {
 		return $this->all()['scopes'];
 	}
 
+	/**
+	 * True when the scope is enabled.
+	 *
+	 * @param string $scope Scope key.
+	 */
 	public function has_scope( string $scope ): bool {
 		return in_array( $scope, $this->scopes(), true );
 	}
 
+	/**
+	 * Hook the setting and the menu.
+	 */
 	public function register(): void {
 		add_action( 'admin_init', array( $this, 'register_setting' ) );
-		// Priority 9: create the shared Bristlecone parent early so a future
-		// Markdown plugin can attach at the default priority 10.
-		add_action( 'admin_menu', array( $this, 'register_menu' ), 9 );
+		// Shared Bristlecone menu priorities: Admin Styles 9, Markdown 10,
+		// zFolio Connector 11. Each plugin keeps its own so the submenu order
+		// stays fixed whichever plugin creates the parent.
+		add_action( 'admin_menu', array( $this, 'register_menu' ), self::MENU_PRIORITY );
 	}
 
+	/**
+	 * Register the option with the Settings API.
+	 */
 	public function register_setting(): void {
 		register_setting(
 			self::GROUP,
@@ -129,23 +176,14 @@ final class Settings {
 	}
 
 	/**
-	 * Register the shared Bristlecone menu and this plugin’s Admin Styles page.
+	 * Register Admin Styles under the shared Bristlecone menu.
 	 *
-	 * Parent-guard: create slug `bristlecone` only when missing so either this
-	 * plugin or a future Bristlecone Markdown plugin can stand alone.
-	 *
-	 * How Markdown should attach later (do not change bits-markdown in this
-	 * ticket — document only):
-	 *  1. Stop using add_options_page( …, 'bristlecone-markdown', … ).
-	 *  2. Use the same parent guard: if empty( $GLOBALS['admin_page_hooks']['bristlecone'] ),
-	 *     add_menu_page( …, 'bristlecone', … ) with the bold “B” icon (or reuse
-	 *     whatever parent already exists).
-	 *  3. add_submenu_page( 'bristlecone', 'Bristlecone Markdown', 'Markdown',
-	 *     'manage_options', 'bristlecone-markdown', … ).
-	 *     Keep page slug `bristlecone-markdown`. Submenu label is **Markdown**.
-	 *  4. If that plugin created the parent, remove the auto-duplicate first
-	 *     submenu: remove_submenu_page( 'bristlecone', 'bristlecone' ).
-	 *  5. Capability stays manage_options so the menu appears for the same users.
+	 * Parent-guard: create slug `bristlecone` only when missing so this plugin
+	 * can stand alone, or attach when another Bristlecone plugin already
+	 * created the parent. The guard is the same in every Bristlecone plugin.
+	 * The menu title is the brand name and is not translated, so the
+	 * `bristlecone_page_` screen-id prefix WordPress derives from it never
+	 * changes with the site language.
 	 */
 	public function register_menu(): void {
 		$parent_slug    = self::PARENT_SLUG;
@@ -153,8 +191,8 @@ final class Settings {
 
 		if ( empty( $GLOBALS['admin_page_hooks'][ $parent_slug ] ) ) {
 			add_menu_page(
-				__( 'Bristlecone', 'bristlecone-admin-styles' ),
-				__( 'Bristlecone', 'bristlecone-admin-styles' ),
+				'Bristlecone',
+				'Bristlecone',
 				'manage_options',
 				$parent_slug,
 				// Page callbacks run after admin chrome is printed, so a
@@ -184,17 +222,20 @@ final class Settings {
 	}
 
 	/**
-	 * Bold letter “B” as a custom SVG menu icon (not a Dashicon).
-	 * WordPress recolors fill="black" via admin menu CSS filters.
+	 * Bold letter “B” as a custom SVG menu icon (not a Dashicon), the same
+	 * in every Bristlecone plugin. WordPress recolors fill="black" via admin
+	 * menu CSS filters.
 	 */
 	private function menu_icon(): string {
 		$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true"><path fill="black" fill-rule="evenodd" d="M3.75 2.25h7.4c2.72 0 4.7 1.52 4.7 3.92 0 1.42-.74 2.52-1.96 3.12 1.5.62 2.46 1.9 2.46 3.62 0 2.68-2.22 4.34-5.42 4.34H3.75V2.25Zm3.2 2.15v3.15h3.7c1.22 0 1.98-.64 1.98-1.6 0-.94-.76-1.55-1.98-1.55H6.95Zm0 5.3v3.9h4.15c1.42 0 2.28-.76 2.28-1.92 0-1.18-.86-1.98-2.28-1.98H6.95Z"/></svg>';
 
-		return 'data:image/svg+xml;base64,' . base64_encode( $svg );
+		return 'data:image/svg+xml;base64,' . base64_encode( $svg ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- SVG data URI.
 	}
 
 	/**
-	 * @param mixed $value
+	 * Sanitize callback for the option: allowlisted keys only.
+	 *
+	 * @param mixed $value Submitted value.
 	 * @return array{enabled: bool, font_family: string, scopes: list<string>}
 	 */
 	public function sanitize( $value ): array {
@@ -215,6 +256,8 @@ final class Settings {
 	}
 
 	/**
+	 * Stored scopes, kept when a form omits them.
+	 *
 	 * @return list<string>
 	 */
 	private function preserved_scopes(): array {
@@ -226,13 +269,20 @@ final class Settings {
 		return self::default_scopes();
 	}
 
+	/**
+	 * An allowlisted font key, or the default.
+	 *
+	 * @param mixed $value Submitted value.
+	 */
 	private function sanitize_font_family( mixed $value ): string {
 		$key = is_string( $value ) ? $value : Fonts::KEY_DEFAULT;
 		return Fonts::is_known( $key ) ? $key : Fonts::KEY_DEFAULT;
 	}
 
 	/**
-	 * @param mixed $value
+	 * Known, unique scope keys, or the defaults when none are known.
+	 *
+	 * @param mixed $value Submitted value.
 	 * @return list<string>
 	 */
 	private function sanitize_scopes( mixed $value ): array {
@@ -253,6 +303,9 @@ final class Settings {
 		return array() === $allowed ? self::default_scopes() : $allowed;
 	}
 
+	/**
+	 * The Bristlecone → Admin Styles page.
+	 */
 	public function render_page(): void {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
@@ -263,6 +316,11 @@ final class Settings {
 		?>
 		<div class="wrap">
 			<h1><?php echo esc_html__( 'Bristlecone Admin Styles', 'bristlecone-admin-styles' ); ?></h1>
+			<?php
+			// WordPress prints the "Settings saved." notice by itself only
+			// on pages under Settings. This page sits under Bristlecone.
+			settings_errors();
+			?>
 			<p><?php echo esc_html__( 'Curated fonts for dense admin list tables. Custom fonts are off by default. Monospace and the bundled faces make title, slug, and date columns easier to scan on All Posts. Other admin screens keep WordPress core fonts until a later release.', 'bristlecone-admin-styles' ); ?></p>
 
 			<form action="options.php" method="post">
