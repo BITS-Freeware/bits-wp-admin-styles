@@ -4,14 +4,14 @@ WordPress plugin by [Bristlecone IT Services](https://bristleconeit.com). Curate
 
 Plugin homepage: [https://bristleconeit.com/bristlecone-admin-styles/](https://bristleconeit.com/bristlecone-admin-styles/).
 
-Development repository: [https://github.com/Zyniker13/bits-wp-admin-styles](https://github.com/Zyniker13/bits-wp-admin-styles).
+Development repository: [https://github.com/BITS-Freeware/bits-wp-admin-styles](https://github.com/BITS-Freeware/bits-wp-admin-styles).
 
 The GitHub repo is `bits-wp-admin-styles`. The plugin folder / text domain / bootstrap slug is `bristlecone-admin-styles` (plural).
 
 ## Requirements
 
 - WordPress 6.4+
-- PHP 8.4+
+- PHP 8.3+
 
 ## Install
 
@@ -20,9 +20,9 @@ The GitHub repo is `bits-wp-admin-styles`. The plugin folder / text domain / boo
 3. Open **Bristlecone → Admin Styles**.
 4. Enable custom admin fonts and choose a family. The default is **off**.
 
-There is no Composer install step.
+The plugin has no runtime dependencies, so a release needs no Composer install step. Composer is only for development (see Development below).
 
-## What v1 styles
+## What It Styles
 
 When enabled and the family is not “System default”, the plugin enqueues CSS only on **Posts → All Posts** (`edit-post` / `edit.php` with `post_type=post`). It targets `.wp-list-table` text (headers, row titles, cells, row actions). It does **not** load on:
 
@@ -49,23 +49,49 @@ Allowlisted keys only (no free-text CSS):
 
 License notes for bundled faces: [`assets/fonts/NOTICE`](assets/fonts/NOTICE).
 
-## Bristlecone menu and future Markdown
+## Shared Bristlecone Menu
 
-This plugin registers a top-level **Bristlecone** menu (slug `bristlecone`, capability `manage_options`, custom bold **B** icon) only when that parent is not already present. The submenu is **Admin Styles** (page slug `bristlecone-admin-styles`). The auto-duplicate “Bristlecone / Bristlecone” first submenu is removed when this plugin created the parent.
+Bristlecone plugins share one top-level **Bristlecone** menu (slug `bristlecone`, capability `manage_options`, position 58, custom bold **B** icon). Each plugin runs the same guard on `admin_menu`:
 
-**Do not change [bits-markdown](https://github.com/Zyniker13/bits-markdown) in this repository.** When Markdown later moves off Settings → Bristlecone Markdown, it should attach like this:
+1. Create the parent with `add_menu_page()` only when `$GLOBALS['admin_page_hooks']['bristlecone']` is empty, so any one plugin can stand alone.
+2. Add its own page with `add_submenu_page()`. This plugin's page is **Admin Styles** (slug `bristlecone-admin-styles`).
+3. If it created the parent, remove the duplicate first submenu item WordPress adds (`remove_submenu_page( 'bristlecone', 'bristlecone' )`).
 
-1. Drop `add_options_page( …, 'bristlecone-markdown', … )`.
-2. Use the same parent-guard: create slug `bristlecone` only if `$GLOBALS['admin_page_hooks']['bristlecone']` is empty (so either plugin can stand alone).
-3. `add_submenu_page( 'bristlecone', 'Bristlecone Markdown', 'Markdown', 'manage_options', 'bristlecone-markdown', … )`.
-4. Keep the page slug **`bristlecone-markdown`**. Submenu label is **Markdown**.
-5. If Markdown created the parent, `remove_submenu_page( 'bristlecone', 'bristlecone' )` to avoid the duplicate first item.
+The parent's title is the brand name and is not translated: WordPress derives the `bristlecone_page_` screen-id prefix from it. The icon SVG is byte-identical in every plugin, and `tests/MenuRegistrationTest.php` checks its SHA-256 hash, the priority, and the guard.
 
-See the comments on `Settings::register_menu()` in `includes/Settings.php`.
+Each plugin hooks `admin_menu` at its own priority, which fixes the order of the submenu items. A new Bristlecone plugin takes the next free number and adds itself to this table in every plugin's README.
+
+| Plugin | `admin_menu` priority |
+| --- | --- |
+| Bristlecone Admin Styles | 9 |
+| Bristlecone Markdown | 10 |
+| zFolio Connector | 11 |
 
 ## Uninstall
 
-Deleting the plugin via WordPress runs `uninstall.php`, which removes `bristlecone_admin_styles_settings`.
+Deleting the plugin via WordPress runs `uninstall.php`, which removes `bristlecone_admin_styles_settings`. On multisite it removes the option from every site in the network.
+
+## Development
+
+```sh
+composer install
+composer test       # PHPUnit
+composer lint       # WordPress Coding Standards and PHP compatibility
+composer make-pot   # regenerate languages/bristlecone-admin-styles.pot
+```
+
+CI runs the tests on every supported PHP version, the coding standards, a dependency audit, and a check that the translation template matches the source. Dependabot keeps the Composer dev dependencies and the pinned GitHub Actions current.
+
+Development files (tests, Composer files, CI, and this README) are listed in `.distignore` and `.gitattributes`, so they stay out of the release zip.
+
+## Releasing
+
+1. In one pull request, bump the version in the plugin header, the `BRISTLECONE_ADMIN_STYLES_VERSION` constant, `Stable tag` in `readme.txt`, the changelog, and the upgrade notice, then run `composer make-pot`. `tests/ReleaseMetadataTest.php` fails if the versions disagree, and CI fails if the translation template is stale.
+2. After it merges, tag the merge commit `vA.B.C`.
+3. Build the zip from the tag with `git archive --format=zip --prefix=bristlecone-admin-styles/ -o bristlecone-admin-styles-A.B.C.zip vA.B.C`.
+4. Commit the zip's contents to WordPress.org SVN `trunk` and copy `trunk` to `tags/A.B.C`.
+
+A weekly workflow compares the version WordPress.org serves with `Stable tag` on `main` and fails when they differ, so a release that never reached WordPress.org shows up as a failed run.
 
 ## License
 

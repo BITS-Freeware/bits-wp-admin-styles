@@ -1,0 +1,83 @@
+# Copyright (C) 2026 Bristlecone IT Services
+# This file is distributed under the GPL-2.0-or-later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Bristlecone Admin Styles 1.0.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bristlecone-admin-styles\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-12-20T05:46:03+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: bristlecone-admin-styles\n"
+
+#. Plugin Name of the plugin
+msgid "Bristlecone Admin Styles"
+msgstr ""
+
+#. Plugin URI of the plugin
+msgid "https://bristleconeit.com/bristlecone-admin-styles/"
+msgstr ""
+
+#. Description of the plugin
+msgid "Curated, self-hosted fonts for WordPress admin list tables. v1 styles Posts → All Posts; the settings model is ready to expand across /wp-admin/."
+msgstr ""
+
+#. Author of the plugin
+msgid "Bristlecone IT Services"
+msgstr ""
+
+#. Author URI of the plugin
+msgid "https://bristleconeit.com"
+msgstr ""
+
+msgid "System default (no override)"
+msgstr ""
+
+msgid "System monospace"
+msgstr ""
+
+msgid "Inter (bundled)"
+msgstr ""
+
+msgid "Source Sans 3 (bundled)"
+msgstr ""
+
+msgid "IBM Plex Sans (bundled)"
+msgstr ""
+
+msgid "IBM Plex Mono (bundled)"
+msgstr ""
+
+msgid "Admin Styles"
+msgstr ""
+
+msgid "Curated fonts for dense admin list tables. Custom fonts are off by default. Monospace and the bundled faces make title, slug, and date columns easier to scan on All Posts. Other admin screens keep WordPress core fonts until a later release."
+msgstr ""
+
+msgid "Enable custom admin fonts"
+msgstr ""
+
+msgid "Apply the selected font family on enabled admin screens"
+msgstr ""
+
+msgid "When this is off, no admin font CSS is loaded."
+msgstr ""
+
+msgid "Font family"
+msgstr ""
+
+msgid "Allowlisted presets only. Bundled webfonts are served from this plugin (no third-party CDN). System default leaves WordPress core fonts in place even if custom fonts are enabled."
+msgstr ""
+
+msgid "Apply to"
+msgstr ""
+
+msgid "Posts → All Posts"
+msgstr ""
+
+msgid "v1 applies only to the posts list table. The saved settings include a scopes list (currently edit-post) so more /wp-admin/ screens can be added later without changing the option shape."
+msgstr ""

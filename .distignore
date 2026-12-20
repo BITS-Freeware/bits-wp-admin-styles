@@ -7,5 +7,21 @@
 .DS_Store
 Thumbs.db
 
-# Agent notes (not shipped on WordPress.org)
+# Repository docs (not shipped on WordPress.org)
 CLAUDE.md
+README.md
+SECURITY.md
+.serial-comma-skip
+
+# Tests and tooling
+tests
+phpunit.xml
+phpunit.xml.dist
+phpcs.xml
+phpcs.xml.dist
+.phpunit.cache
+.phpunit.result.cache
+composer.json
+composer.lock
+vendor
+*.zip

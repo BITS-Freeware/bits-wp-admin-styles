@@ -1,0 +1,40 @@
+{
+  "name": "bristlecone/bristlecone-admin-styles",
+  "description": "Curated, self-hosted fonts for WordPress admin list tables.",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "homepage": "https://bristleconeit.com/bristlecone-admin-styles/",
+  "support": {
+    "issues": "https://github.com/BITS-Freeware/bits-wp-admin-styles/issues",
+    "source": "https://github.com/BITS-Freeware/bits-wp-admin-styles"
+  },
+  "require": {
+    "php": ">=8.3"
+  },
+  "require-dev": {
+    "phpcompatibility/phpcompatibility-wp": "^2.1",
+    "phpunit/phpunit": "^10.5",
+    "wp-cli/i18n-command": "^2.6",
+    "wp-coding-standards/wpcs": "^3.1"
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Bristlecone\\AdminStyles\\Tests\\": "tests/"
+    }
+  },
+  "config": {
+    "sort-packages": true,
+    "platform": {
+      "php": "8.3.0"
+    },
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    }
+  },
+  "scripts": {
+    "test": "phpunit",
+    "lint": "phpcs",
+    "lint:fix": "phpcbf",
+    "make-pot": "wp i18n make-pot . languages/bristlecone-admin-styles.pot --exclude=vendor,tests --no-location --headers='{\"Report-Msgid-Bugs-To\":\"https://wordpress.org/support/plugin/bristlecone-admin-styles\"}'"
+  }
+}

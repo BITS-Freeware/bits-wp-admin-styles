@@ -1,0 +1,29 @@
+name: WordPress.org Listing
+
+on:
+  schedule:
+    - cron: '41 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Listing matches main
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Compare the listed version with Stable tag
+        run: |
+          stable=$(sed -n 's/^Stable tag:[[:space:]]*//p' readme.txt | tr -d '\r')
+          listed=$(curl -fsS -g 'https://api.wordpress.org/plugins/info/1.2/?action=plugin_information&request[slug]=bristlecone-admin-styles&request[fields][sections]=0' | python3 -I -c 'import json, sys; print(json.load(sys.stdin)["version"])')
+          echo "main: ${stable}, WordPress.org: ${listed}"
+          if [ "${stable}" != "${listed}" ]; then
+            echo "::error file=readme.txt::WordPress.org serves ${listed}, but Stable tag on main is ${stable}. Release ${stable} to WordPress.org (see Releasing in README.md)."
+            exit 1
+          fi

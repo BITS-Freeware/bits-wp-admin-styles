@@ -1,4 +1,9 @@
 <?php
+/**
+ * Admin CSS enqueue.
+ *
+ * @package BristleconeAdminStyles
+ */
 
 declare(strict_types=1);
 
@@ -11,16 +16,32 @@ namespace Bristlecone\AdminStyles;
  */
 final class Assets {
 
+	/**
+	 * The shared instance.
+	 *
+	 * @var self|null
+	 */
 	private static ?self $instance = null;
 
+	/**
+	 * The shared instance, created on first use.
+	 */
 	public static function instance(): self {
 		return self::$instance ??= new self();
 	}
 
+	/**
+	 * Hook the enqueue.
+	 */
 	public function register(): void {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
 	}
 
+	/**
+	 * Load the font CSS on the screens the settings enable.
+	 *
+	 * @param string $hook_suffix The current admin page.
+	 */
 	public function enqueue( string $hook_suffix ): void {
 		if ( ! is_admin() || is_network_admin() ) {
 			return;
@@ -69,7 +90,10 @@ final class Assets {
 	}
 
 	/**
-	 * @param list<string> $scopes
+	 * True when any enabled scope matches the current screen.
+	 *
+	 * @param string       $hook_suffix The current admin page.
+	 * @param list<string> $scopes      Enabled scope keys.
 	 */
 	private function should_style_current_screen( string $hook_suffix, array $scopes ): bool {
 		foreach ( $scopes as $scope ) {
@@ -83,6 +107,9 @@ final class Assets {
 
 	/**
 	 * Map a stored scope key to a screen check. Add arms here as known_scopes() grows.
+	 *
+	 * @param string $scope       Scope key.
+	 * @param string $hook_suffix The current admin page.
 	 */
 	private function scope_matches( string $scope, string $hook_suffix ): bool {
 		return match ( $scope ) {
@@ -93,6 +120,8 @@ final class Assets {
 
 	/**
 	 * Posts → All Posts only. Not Pages, CPTs, the editor, Dashboard, or the front end.
+	 *
+	 * @param string $hook_suffix The current admin page.
 	 */
 	private function is_posts_list_screen( string $hook_suffix ): bool {
 		if ( 'edit.php' !== $hook_suffix ) {
