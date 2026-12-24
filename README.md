@@ -90,8 +90,19 @@ Development files (tests, Composer files, CI, and this README) are listed in `.d
 2. After it merges, tag the merge commit `vA.B.C`.
 3. Build the zip from the tag with `git archive --format=zip --prefix=bristlecone-admin-styles/ -o bristlecone-admin-styles-A.B.C.zip vA.B.C`.
 4. Commit the zip's contents to WordPress.org SVN `trunk` and copy `trunk` to `tags/A.B.C`.
+5. The same day, bring every page under [Web Pages](#web-pages) current, with the release notes.
 
 A weekly workflow compares the version WordPress.org serves with `Stable tag` on `main` and fails when they differ, so a release that never reached WordPress.org shows up as a failed run.
+
+## Web Pages
+
+Every public page about Bristlecone Admin Styles, site by site. After each release or any change a visitor can see, check every page on this list and bring it current in the same session, with the release's notes taken from the `readme.txt` changelog. Add a new page here when it is published.
+
+| Site | Page | What It Carries |
+| --- | --- | --- |
+| bristleconeit.com | [https://bristleconeit.com/bristlecone-admin-styles/](https://bristleconeit.com/bristlecone-admin-styles/) | Product page: features, requirements, links, and release notes |
+| bristleconeit.com | [https://bristleconeit.com/freeware/](https://bristleconeit.com/freeware/) | Freeware list: one-line summary and link |
+| WordPress.org | [https://wordpress.org/plugins/bristlecone-admin-styles/](https://wordpress.org/plugins/bristlecone-admin-styles/) | Directory listing, built from `readme.txt` by each release |
 
 ## License
 
