@@ -101,6 +101,7 @@ Every public page about Bristlecone Admin Styles, site by site. After each relea
 | Site | Page | What It Carries |
 | --- | --- | --- |
 | bristleconeit.com | [https://bristleconeit.com/bristlecone-admin-styles/](https://bristleconeit.com/bristlecone-admin-styles/) | Product page: features, requirements, links, and release notes |
+| bristleconeit.com | [https://bristleconeit.com/wordpress-plugins/](https://bristleconeit.com/wordpress-plugins/) | Plugins index: one card with summary, current version, and links |
 | bristleconeit.com | [https://bristleconeit.com/freeware/](https://bristleconeit.com/freeware/) | Freeware list: one-line summary and link |
 | WordPress.org | [https://wordpress.org/plugins/bristlecone-admin-styles/](https://wordpress.org/plugins/bristlecone-admin-styles/) | Directory listing, built from `readme.txt` by each release |
 
